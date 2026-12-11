@@ -60,6 +60,7 @@ select{background:var(--card);color:var(--text);border:1px solid #333b5e;border-
 .nb #app{padding-bottom:64px}
 .adb{height:56px;margin:0 16px 12px;border:1px dashed #4a527a;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;flex:none}
 .ogrid{width:100%;aspect-ratio:1;display:grid;gap:8px}
+.mb{flex:1;position:relative;border:none;border-radius:16px;background:#1e2547;cursor:pointer;min-height:260px}.mb i{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;opacity:.92}
 .oc{border:none;border-radius:14px;cursor:pointer;padding:0}
 .oc.shake,#sh.shake{animation:shake .25s}
 .ab{background:var(--card);color:var(--text);border:none;border-radius:18px;padding:22px 0;font-size:30px;font-weight:800;cursor:pointer}
@@ -141,6 +142,17 @@ pt:{dailyTitle:"Jogo de hoje",today:"Hoje",playNow:"Jogar",g_reflex:"Reflexos e 
 ar:{dailyTitle:"لعبة اليوم",today:"اليوم",playNow:"العب الآن",g_reflex:"ردود الفعل والتوقيت",g_focus:"التركيز",g_mind:"الذاكرة والحساب"}
 };
 for(const k in X7)Object.assign(L[k],X7[k]);
+const X8={
+he:{stroop:"צבע או מילה",more:"איפה יש יותר",whack:"מטרות מהירות",h_stroop:"לחץ על שם הצבע שבו כתובה המילה, לא על מה שכתוב. כל טעות עולה בזמן.",h_more:"לחץ על הצד שיש בו יותר נקודות. כל טעות עולה בזמן.",h_whack:"לחץ על העיגול לפני שייעלם. עיגול שנעלם עולה בזמן.",closest:"הכי קרוב ל-5.00",cRed:"אדום",cBlue:"כחול",cGreen:"ירוק",cYellow:"צהוב"},
+en:{stroop:"Color vs word",more:"Which has more",whack:"Quick targets",h_stroop:"Tap the color the word is written in, not what it says. Each mistake costs time.",h_more:"Tap the side with more dots. Each mistake costs time.",h_whack:"Tap each circle before it vanishes. A missed circle costs time.",closest:"Closest to 5.00",cRed:"Red",cBlue:"Blue",cGreen:"Green",cYellow:"Yellow"},
+fr:{stroop:"Couleur ou mot",more:"Où y en a plus",whack:"Cibles rapides",h_stroop:"Touche la couleur d'écriture du mot, pas ce qu'il dit. Chaque erreur coûte du temps.",h_more:"Touche le côté qui a le plus de points. Chaque erreur coûte du temps.",h_whack:"Touche chaque cercle avant qu'il disparaisse. Un cercle raté coûte du temps.",closest:"Le plus proche de 5.00",cRed:"Rouge",cBlue:"Bleu",cGreen:"Vert",cYellow:"Jaune"},
+es:{stroop:"Color o palabra",more:"¿Dónde hay más?",whack:"Objetivos rápidos",h_stroop:"Toca el color en que está escrita la palabra, no lo que dice. Cada error cuesta tiempo.",h_more:"Toca el lado con más puntos. Cada error cuesta tiempo.",h_whack:"Toca cada círculo antes de que desaparezca. Uno perdido cuesta tiempo.",closest:"Más cercano a 5.00",cRed:"Rojo",cBlue:"Azul",cGreen:"Verde",cYellow:"Amarillo"},
+de:{stroop:"Farbe oder Wort",more:"Wo ist mehr",whack:"Schnelle Ziele",h_stroop:"Tippe die Farbe, in der das Wort geschrieben ist – nicht, was es sagt. Jeder Fehler kostet Zeit.",h_more:"Tippe die Seite mit mehr Punkten. Jeder Fehler kostet Zeit.",h_whack:"Tippe jeden Kreis, bevor er verschwindet. Ein verpasster Kreis kostet Zeit.",closest:"Am nächsten an 5.00",cRed:"Rot",cBlue:"Blau",cGreen:"Grün",cYellow:"Gelb"},
+it:{stroop:"Colore o parola",more:"Dove ce ne sono di più",whack:"Bersagli rapidi",h_stroop:"Tocca il colore in cui è scritta la parola, non ciò che dice. Ogni errore costa tempo.",h_more:"Tocca il lato con più punti. Ogni errore costa tempo.",h_whack:"Tocca ogni cerchio prima che sparisca. Uno mancato costa tempo.",closest:"Più vicino a 5.00",cRed:"Rosso",cBlue:"Blu",cGreen:"Verde",cYellow:"Giallo"},
+pt:{stroop:"Cor ou palavra",more:"Onde há mais",whack:"Alvos rápidos",h_stroop:"Toca na cor em que a palavra está escrita, não no que diz. Cada erro custa tempo.",h_more:"Toca no lado com mais pontos. Cada erro custa tempo.",h_whack:"Toca em cada círculo antes que desapareça. Um perdido custa tempo.",closest:"Mais perto de 5.00",cRed:"Vermelho",cBlue:"Azul",cGreen:"Verde",cYellow:"Amarelo"},
+ar:{stroop:"اللون أم الكلمة",more:"أين الأكثر",whack:"أهداف سريعة",h_stroop:"المس اللون الذي كُتبت به الكلمة وليس ما تقوله. كل خطأ يكلّف وقتاً.",h_more:"المس الجانب الذي فيه نقاط أكثر. كل خطأ يكلّف وقتاً.",h_whack:"المس كل دائرة قبل أن تختفي. الدائرة الفائتة تكلّف وقتاً.",closest:"الأقرب إلى 5.00",cRed:"أحمر",cBlue:"أزرق",cGreen:"أخضر",cYellow:"أصفر"}
+};
+for(const k in X8)Object.assign(L[k],X8[k]);
 const mem={};
 const store={get(k){try{const v=localStorage.getItem(k);return v===null?(mem[k]??null):v}catch(e){return mem[k]??null}},set(k,v){mem[k]=String(v);try{localStorage.setItem(k,v)}catch(e){}}};
 let lang=store.get("lang");
@@ -204,14 +216,17 @@ const GAMES=[
  {id:"math",icon:"🧮",low:false,fmt:v=>String(v)},
  {id:"stop",icon:"⏲️",low:true,fmt:v=>"±"+(v/1000).toFixed(2)+" s"},
  {id:"odd",icon:"🔍",low:false,fmt:v=>String(v)},
- {id:"gonogo",icon:"⭕",low:false,fmt:v=>String(v)}
+ {id:"gonogo",icon:"⭕",low:false,fmt:v=>String(v)},
+ {id:"stroop",icon:"🎨",low:false,fmt:v=>String(v)},
+ {id:"more",icon:"⚖️",low:false,fmt:v=>String(v)},
+ {id:"whack",icon:"🎯",low:false,fmt:v=>String(v)}
 ];
 const bk=id=>"best_"+(id==="reaction"?"reaction5":id);
 const best=id=>{const v=store.get(bk(id));return v===null?null:Number(v)};
 function isBetter(g,v){const b=best(g.id);return b===null||(g.low?v<b:v>b)}
 
 function setLang(l){lang=l;store.set("lang",l);document.documentElement.lang=l;document.documentElement.dir=L[l].dir}
-const GROUPS=[["g_reflex",["reaction","stop","tower"]],["g_focus",["grid","odd","gonogo"]],["g_mind",["memory","math"]]];
+const GROUPS=[["g_reflex",["reaction","stop","tower","whack"]],["g_focus",["grid","odd","gonogo","stroop"]],["g_mind",["memory","math","more"]]];
 function todayGame(){const dn=Math.floor(Date.now()/864e5);return{g:GAMES[dn%GAMES.length],dn}}
 function home(){
  if(cleanup){cleanup();cleanup=null}
@@ -269,7 +284,7 @@ function play(id,skip){
  const n=Number(store.get("plays_"+id)||0);
  if(!skip&&n<2){hint(g);return}
  store.set("plays_"+id,n+1);
- ({reaction,grid,memory,tower,math,stop:stopclock,odd,gonogo})[id](g);
+ ({reaction,grid,memory,tower,math,stop:stopclock,odd,gonogo,stroop,more,whack})[id](g);
 }
 function hint(g){
  Ads.banner(false);
@@ -425,7 +440,7 @@ function math(g){
 /* ---- Stop the clock (3 tries, average error) ---- */
 function stopclock(g){
  shell(g,`<div class="stage" id="st"></div>`,"1/3");
- const st=$("#st"),TARGET=5000;let state="idle",t0=0,raf=0,errs=[];
+ const st=$("#st"),TARGET=5000;let state="idle",t0=0,raf=0,errs=[],times=[];
  cleanup=()=>cancelAnimationFrame(raf);
  const face=(bg,top,mid,sub)=>{st.style.background=bg;st.innerHTML=`<div style="font-size:64px;line-height:1.1">${top}</div>${mid}${sub?`<div class="sub">${sub}</div>`:""}`};
  const tick=()=>{const e=performance.now()-t0;const c=$("#clk");if(c)c.textContent=e<1000?(e/1000).toFixed(2):"?";raf=requestAnimationFrame(tick)};
@@ -438,9 +453,9 @@ function stopclock(g){
   if(state==="idle"||state==="shown")run();
   else if(state==="run"){
    const e=performance.now()-t0;cancelAnimationFrame(raf);
-   const err=Math.round(Math.abs(e-TARGET));errs.push(err);
+   const err=Math.round(Math.abs(e-TARGET));errs.push(err);times.push(e);
    beep(err<100?900:400,.1);
-   if(errs.length>=3){state="done";const avg=Math.round(errs.reduce((a,b)=>a+b,0)/3);result(g,avg,g.fmt(avg),`${t("stopNote")}<br>${t("bestTry")}: ${g.fmt(Math.min(...errs))}`)}
+   if(errs.length>=3){state="done";const avg=Math.round(errs.reduce((a,b)=>a+b,0)/3);result(g,avg,g.fmt(avg),`${t("stopNote")}<br>${t("closest")}: ${(()=>{const i=errs.indexOf(Math.min(...errs)),e=times[i];return (e/1000).toFixed(2)+" s ("+(e>TARGET?"+":"−")+(errs[i]/1000).toFixed(2)+")"})()}`)}
    else{state="shown";face("#2a3158","⏲️",(e/1000).toFixed(2)+" s",(e>TARGET?"+":"−")+(err/1000).toFixed(2)+" s")}
   }
  };
@@ -470,6 +485,67 @@ function odd(g){
   };
  }
  next();
+}
+
+/* ---- Color vs word (Stroop) ---- */
+function stroop(g){
+ shell(g,`<div class="stage" style="background:#2a3158;padding:16px;flex-direction:column;gap:18px"><div id="sw" style="font-size:64px;font-weight:800"></div><div id="sb" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%"></div></div>`,"30 · 0");
+ const C=[["cRed","#ef4444"],["cBlue","#3b82f6"],["cGreen","#22c55e"],["cYellow","#facc15"]];
+ let score=0,ended=false,endAt=performance.now()+30000,ans=0;
+ const R=n=>Math.floor(Math.random()*n);
+ const iv=setInterval(()=>{const left=(endAt-performance.now())/1000;
+  if(left<=0){clearInterval(iv);if(!ended){ended=true;result(g,score>0?score:null,String(score))}return}
+  $("#hud").textContent=`${Math.ceil(left)} · ${score}`},100);
+ cleanup=()=>clearInterval(iv);
+ function next(){
+  const w=R(4);let ink=R(4);if(ink===w)ink=(ink+1+R(3))%4;ans=ink;
+  const sw=$("#sw");sw.textContent=t(C[w][0]);sw.style.color=C[ink][1];
+  $("#sb").innerHTML=C.map((c,i)=>`<button class="btn" data-i="${i}" style="font-size:22px;padding:18px 6px">${t(c[0])}</button>`).join("");
+ }
+ $("#sb").onpointerdown=e=>{const b=e.target.closest("button");if(!b||ended)return;
+  if(+b.dataset.i===ans){score++;vib(10);beep(880,.06)}else{endAt-=1500;vib(40);beep(180,.12,"sawtooth")}
+  next()};
+ next();
+}
+/* ---- Which has more ---- */
+function more(g){
+ shell(g,`<div class="stage" style="background:#2a3158;padding:16px;gap:12px;flex-direction:row"><button id="ml" class="mb"></button><button id="mr" class="mb"></button></div>`,"30 · 0");
+ let score=0,ended=false,endAt=performance.now()+30000,left=true;
+ const R=n=>Math.floor(Math.random()*n);
+ const iv=setInterval(()=>{const lf=(endAt-performance.now())/1000;
+  if(lf<=0){clearInterval(iv);if(!ended){ended=true;result(g,score>0?score:null,String(score))}return}
+  $("#hud").textContent=`${Math.ceil(lf)} · ${score}`},100);
+ cleanup=()=>clearInterval(iv);
+ const dots=n=>Array.from({length:n},()=>`<i style="left:${6+R(80)}%;top:${4+R(88)}%"></i>`).join("");
+ function next(){
+  const base=12+Math.min(score,25),diff=Math.max(2,Math.round(base*0.4-score*0.5));
+  const a=base+diff,b=base;left=!!R(2);
+  $("#ml").innerHTML=dots(left?a:b);$("#mr").innerHTML=dots(left?b:a);
+ }
+ const pick=l=>{if(ended)return;if(l===left){score++;vib(10);beep(880,.06)}else{endAt-=1500;vib(40);beep(180,.12,"sawtooth")}next()};
+ $("#ml").onpointerdown=()=>pick(true);$("#mr").onpointerdown=()=>pick(false);
+ next();
+}
+/* ---- Quick targets ---- */
+function whack(g){
+ shell(g,`<div class="stage" id="wa" style="background:#2a3158;position:relative;overflow:hidden"></div>`,"30 · 0");
+ let score=0,ended=false,endAt=performance.now()+30000,tm=null;
+ const wa=$("#wa");
+ const iv=setInterval(()=>{const lf=(endAt-performance.now())/1000;
+  if(lf<=0){clearInterval(iv);clearTimeout(tm);if(!ended){ended=true;result(g,score>0?score:null,String(score))}return}
+  $("#hud").textContent=`${Math.ceil(lf)} · ${score}`},100);
+ cleanup=()=>{clearInterval(iv);clearTimeout(tm)};
+ function spawn(){
+  if(ended)return;
+  const sz=72,w=wa.clientWidth-sz,h=wa.clientHeight-sz,life=Math.max(550,1100-score*14);
+  const d=document.createElement("button");d.className="tg";
+  d.style.cssText=`position:absolute;width:${sz}px;height:${sz}px;border-radius:50%;border:none;background:#facc15;left:${Math.random()*w}px;top:${Math.random()*h}px`;
+  let hit=false;
+  d.onpointerdown=e=>{e.stopPropagation();if(hit||ended)return;hit=true;score++;vib(10);beep(880,.06);d.remove();clearTimeout(tm);setTimeout(spawn,120)};
+  wa.innerHTML="";wa.appendChild(d);
+  tm=setTimeout(()=>{if(hit||ended)return;endAt-=1500;vib(40);beep(180,.12,"sawtooth");d.remove();setTimeout(spawn,200)},life);
+ }
+ spawn();
 }
 
 /* ---- Circles only (go / no-go) ---- */
@@ -502,7 +578,7 @@ function gonogo(g){
 /* ---- Two players, challenge links ---- */
 function launch(id){
  ses=twoP?{id,scores:[null,null],p:0}:null;
- if(ses)duelIntro();else play(id);
+ if(ses)duelIntro();else if(Ads.due())Ads.interstitial(()=>play(id));else play(id);
 }
 function duelIntro(){
  Ads.banner(false);
@@ -548,7 +624,7 @@ function chalScreen(){
  $("#hm").onclick=home;$("#go").onclick=()=>play(chal.id);
 }
 function route(){
- const m=/^#c-(reaction|grid|memory|tower|math|stop|odd|gonogo)-(\d+)$/.exec(location.hash||"");
+ const m=/^#c-(reaction|grid|memory|tower|math|stop|odd|gonogo|stroop|more|whack)-(\d+)$/.exec(location.hash||"");
  if(m){chal={id:m[1],score:Number(m[2])};chalScreen()}else home();
 }
 setLang(lang);
