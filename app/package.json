@@ -1,0 +1,15 @@
+{
+  "name": "minibest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MiniBest - quick mini-games with personal bests",
+  "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
+    "@capacitor/android": "^8.3.8",
+    "@capacitor/core": "^8.3.8"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.3.8"
+  }
+}

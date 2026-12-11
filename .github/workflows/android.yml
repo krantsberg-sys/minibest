@@ -1,0 +1,96 @@
+name: Android build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "debug = APK for your phone (test ads). release = signed AAB for Google Play"
+        type: choice
+        options: [debug, release]
+        default: debug
+  push:
+    branches: [main]
+    paths: ["docs/**", "app/**", ".github/workflows/android.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: "1.0.${{ github.run_number }}"
+      # Repository variables (Settings > Secrets and variables > Actions > Variables).
+      # Debug builds always use Google's sample test ads, whatever these hold.
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      AD_BANNER: ${{ vars.AD_BANNER }}
+      AD_INTERSTITIAL: ${{ vars.AD_INTERSTITIAL }}
+      AD_REWARDED: ${{ vars.AD_REWARDED }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build www (test ads unless this is a release)
+        run: |
+          if [ "$BUILD_TYPE" = "release" ]; then export ADS_TEST=false; else export ADS_TEST=true; unset AD_BANNER AD_INTERSTITIAL AD_REWARDED ADMOB_APP_ID; fi
+          node scripts/make-www.mjs
+          echo "ADS_TEST=$ADS_TEST" >> "$GITHUB_ENV"
+          if [ "$ADS_TEST" = "true" ]; then echo "ADMOB_APP_ID=" >> "$GITHUB_ENV"; fi
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: App icons and splash
+        run: npx capacitor-assets generate --android
+
+      - name: Patch Android project
+        run: node scripts/patch-android.mjs
+
+      - name: Sync web files
+        run: npx cap sync android
+
+      - name: Build debug APK
+        if: env.BUILD_TYPE != 'release'
+        run: cd android && ./gradlew assembleDebug
+
+      - name: Upload debug APK
+        if: env.BUILD_TYPE != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: minibest-debug-apk
+          path: app/android/app/build/outputs/apk/debug/*.apk
+
+      - name: Build and sign release bundle
+        if: env.BUILD_TYPE == 'release'
+        env:
+          KEYSTORE_B64: ${{ secrets.MINIBEST_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MINIBEST_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MINIBEST_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.MINIBEST_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Missing MINIBEST_KEYSTORE_B64 secret"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          cd android && ./gradlew bundleRelease
+          jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+            -sigalg SHA256withRSA -digestalg SHA-256 app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
+          rm -f "$RUNNER_TEMP/upload.jks"
+
+      - name: Upload release bundle
+        if: env.BUILD_TYPE == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: minibest-release-aab
+          path: app/android/app/build/outputs/bundle/release/app-release.aab
