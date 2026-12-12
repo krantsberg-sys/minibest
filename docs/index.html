@@ -456,9 +456,15 @@ function stopclock(g){
  const face=(bg,top,mid,sub)=>{st.style.background=bg;st.innerHTML=`<div style="font-size:64px;line-height:1.1">${top}</div>${mid}${sub?`<div class="sub">${sub}</div>`:""}`};
  const tick=()=>{const e=performance.now()-t0;const c=$("#clk");if(c)c.textContent=e<1000?(e/1000).toFixed(2):"?";raf=requestAnimationFrame(tick)};
  function run(){
-  state="run";$("#hud").textContent=`${errs.length+1}/3`;
-  face("#1e3a5f","⏲️",`<span id="clk" style="font-size:72px">0.00</span>`,"→ 5.00");
-  beep(880,.08);t0=performance.now();raf=requestAnimationFrame(tick);
+  state="count";$("#hud").textContent=`${errs.length+1}/3`;
+  const step=(k,bg)=>face(bg,"⏲️",`<span style="font-size:60px;font-weight:800">${t(k)}</span>`,"→ 5.00");
+  step("rdy1","#9a3412");beep(440,.08);
+  cd=[setTimeout(()=>{step("rdy2","#b45309");beep(440,.08)},700),
+   setTimeout(()=>{
+    state="run";beep(880,.12);
+    face("#1e3a5f","⏲️",`<span style="font-size:72px">?</span>`,"→ 5.00");
+    t0=performance.now();
+   },1400)];
  }
  st.onpointerdown=()=>{
   if(state==="idle"||state==="shown")run();
