@@ -118,7 +118,7 @@ pt:{stop:"Pára o relógio",odd:"O diferente",gonogo:"Só círculos",h_stop:"Pá
 ar:{stop:"أوقف الساعة",odd:"اعثر على المختلف",gonogo:"الدوائر فقط",h_stop:"أوقف المؤقت عندما تظن أن 5.00 ثوانٍ قد مرّت. 3 محاولات.",h_odd:"المس المربع المختلف في الدرجة. كل خطأ يكلّفك وقتًا.",h_gonogo:"المس فقط عند ظهور دائرة. مربع = لا تلمس!"}
 };
 for(const k in X4)Object.assign(L[k],X4[k]);
-const X5={he:"ממוצע המרחק מ-5.00 שניות. נמוך = טוב יותר",en:"Average distance from 5.00 s. Lower is better",fr:"Écart moyen par rapport à 5,00 s. Plus bas = mieux",es:"Distancia media a 5,00 s. Menos es mejor",de:"Durchschnittlicher Abstand zu 5,00 s. Niedriger ist besser",it:"Distanza media da 5,00 s. Più basso è meglio",pt:"Distância média a 5,00 s. Menos é melhor",ar:"متوسط البعد عن 5.00 ث. الأقل أفضل"};
+const X5={he:"המרחק מ-5.00 שניות בניסיון הטוב מבין 3. נמוך = טוב יותר",en:"Distance from 5.00 s in your best of 3 tries. Lower is better",fr:"Écart à 5,00 s de ton meilleur essai sur 3. Plus bas = mieux",es:"Distancia a 5,00 s de tu mejor intento de 3. Menos es mejor",de:"Abstand zu 5,00 s im besten von 3 Versuchen. Niedriger ist besser",it:"Distanza da 5,00 s nel miglior tentativo su 3. Più basso è meglio",pt:"Distância a 5,00 s na melhor de 3 tentativas. Menos é melhor",ar:"المسافة عن 5.00 ثوانٍ في أفضل محاولة من 3. الأقل أفضل"};
 for(const k in X5)L[k].stopNote=X5[k];
 const X6={
 he:{second:"הזדמנות שנייה?",cont:"המשך (פרסומת קצרה)",finish:"סיום"},
@@ -232,7 +232,7 @@ const GAMES=[
  {id:"more",icon:"⚖️",low:false,fmt:v=>String(v)},
  {id:"whack",icon:"🎯",low:false,fmt:v=>String(v)}
 ];
-const bk=id=>"best_"+(id==="reaction"?"reaction5":id);
+const bk=id=>"best_"+(id==="reaction"?"reaction5":id==="stop"?"stop3":id);
 const best=id=>{const v=store.get(bk(id));return v===null?null:Number(v)};
 function isBetter(g,v){const b=best(g.id);return b===null||(g.low?v<b:v>b)}
 
@@ -268,8 +268,8 @@ function result(g,score,show,extra){
  Ads.noteRound();
  const go=fn=>()=>{if(!party&&Ads.due())Ads.interstitial(fn);else fn()};
  let h=[];
- try{h=JSON.parse(store.get("hist_"+g.id)||"[]")}catch(e){h=[]}
- if(score!==null){h.push(score);h=h.slice(-10);store.set("hist_"+g.id,JSON.stringify(h))}
+ try{h=JSON.parse(store.get("hist_"+(g.id==="stop"?"stop3":g.id))||"[]")}catch(e){h=[]}
+ if(score!==null){h.push(score);h=h.slice(-10);store.set("hist_"+(g.id==="stop"?"stop3":g.id),JSON.stringify(h))}
  const last5=h.slice(-5);
  const avg=last5.length>=2?Math.round(last5.reduce((a,b)=>a+b,0)/last5.length):null;
  const b=best(g.id);
@@ -472,7 +472,7 @@ function stopclock(g){
    const e=performance.now()-t0;cancelAnimationFrame(raf);
    const err=Math.round(Math.abs(e-TARGET));errs.push(err);times.push(e);
    beep(err<100?900:400,.1);
-   if(errs.length>=3){state="done";const avg=Math.round(errs.reduce((a,b)=>a+b,0)/3);result(g,avg,g.fmt(avg),`${t("stopNote")}<br>${t("closest")}: ${(()=>{const i=errs.indexOf(Math.min(...errs)),e=times[i];return (e/1000).toFixed(2)+" s ("+(e>TARGET?"+":"−")+(errs[i]/1000).toFixed(2)+")"})()}`)}
+   if(errs.length>=3){state="done";const avg=Math.min(...errs);result(g,avg,g.fmt(avg),`${t("stopNote")}<br>${t("closest")}: ${(()=>{const i=errs.indexOf(Math.min(...errs)),e=times[i];return (e/1000).toFixed(2)+" s ("+(e>TARGET?"+":"−")+(errs[i]/1000).toFixed(2)+")"})()}`)}
    else{state="shown";face("#2a3158","⏲️",(e/1000).toFixed(2)+" s",(e>TARGET?"+":"−")+(err/1000).toFixed(2)+" s")}
   }
  };
