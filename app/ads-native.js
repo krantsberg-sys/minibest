@@ -88,5 +88,16 @@
     }
   };
 
+  // Android back button: leave a game to the menu; exit only from the menu.
+  try {
+    const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (AppPlugin && AppPlugin.addListener) {
+      AppPlugin.addListener("backButton", () => {
+        if (document.querySelector(".game") && typeof window.home === "function") window.home();
+        else AppPlugin.exitApp();
+      });
+    }
+  } catch (e) {}
+
   init();
 })();
