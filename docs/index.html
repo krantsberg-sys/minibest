@@ -177,6 +177,7 @@ const store={get(k){try{const v=localStorage.getItem(k);return v===null?(mem[k]?
 let lang=store.get("lang");
 if(!L[lang]){const n=(navigator.language||"en").slice(0,2).toLowerCase();lang=L[n]?n:"en"}
 const t=k=>L[lang][k]??L.en[k];
+const CHALLENGES=false; // friend challenges are switched off for now; set to true to bring them back
 let ses=null,chal=null,twoP=false,cm=false;
 const $=s=>document.querySelector(s);
 const app=$("#app");
@@ -255,10 +256,10 @@ function home(){cm=false;
  const hero=`<button class="hero" data-g="${td.g.id}"><span class="ic">${td.g.icon}</span><span class="nm"><small>${t("dailyTitle")}</small>${t(td.g.id)}</span><span class="bs">${db===null?t("playNow")+" ▶":t("today")+"<b>"+td.g.fmt(Number(db))+"</b>"}</span></button>`;
  const card=g=>{const b=best(g.id);return `<button class="card" data-g="${g.id}"><span class="ic">${g.icon}</span><span class="nm">${t(g.id)}</span><span class="bs">${b===null?`<b style="font-size:13px;color:var(--muted);font-weight:600">${t("notYet")}</b>`:`${t("best")}<b>${g.fmt(b)}</b>`}</span></button>`};
  const groups=GROUPS.map(([k,ids])=>`<div class="grp">${t(k)}</div><div class="gg">${ids.map(id=>card(GAMES.find(x=>x.id===id))).join("")}</div>`).join("");
- app.innerHTML=`<div class="top"><div class="logo">Mini<span>Best</span></div><div style="display:flex;gap:8px;align-items:center"><button class="x" id="mt">${muted()?"🔇":"🔊"}</button><select id="lg">${Object.keys(NAMES).map(k=>`<option value="${k}" ${k===lang?"selected":""}>${NAMES[k]}</option>`).join("")}</select></div></div><div class="home">${hero}<button class="tog" id="tp">🎯 ${t("challenge")}</button>${groups}</div>${Ads.test&&Ads.showBanner()?`<div class="adb">Ad (test banner)</div>`:""}`;
+ app.innerHTML=`<div class="top"><div class="logo">Mini<span>Best</span></div><div style="display:flex;gap:8px;align-items:center"><button class="x" id="mt">${muted()?"🔇":"🔊"}</button><select id="lg">${Object.keys(NAMES).map(k=>`<option value="${k}" ${k===lang?"selected":""}>${NAMES[k]}</option>`).join("")}</select></div></div><div class="home">${hero}${CHALLENGES?`<button class="tog" id="tp">🎯 ${t("challenge")}</button>`:""}${groups}</div>${Ads.test&&Ads.showBanner()?`<div class="adb">Ad (test banner)</div>`:""}`;
  $("#lg").onchange=e=>{setLang(e.target.value);home()};
  $("#mt").onclick=()=>{store.set("mute",muted()?"0":"1");beep(660,.08);home()};
- $("#tp").onclick=cpick;
+ if(CHALLENGES)$("#tp").onclick=cpick;
  app.querySelectorAll(".card,.hero").forEach(c=>c.onclick=()=>launch(c.dataset.g));
 }
 function shell(g,inner,extra=""){
@@ -298,7 +299,7 @@ function result(g,score,show,extra){
  let ch="";
  if(chal&&chal.id===g.id&&score!==null){const won=g.low?score<chal.score:score>chal.score;ch=`<div class="badge">${won?"🎉 "+t("win"):t("lose")}</div><div class="muted">${t("friend")}: ${g.fmt(chal.score)}</div>`}
  const d=document.createElement("div");d.className="over";
- d.innerHTML=`<div class="big">${show}</div>${party?`<div class="badge">🏆 ${t("newBest")}</div>`:""}${ch}${lines}${cm&&score!==null?`<button class="btn" id="rs" style="width:100%;max-width:320px;font-size:22px;padding:18px;margin-top:6px">📤 ${t("sendChal")}</button><button class="btn g" id="ra" style="width:100%;max-width:320px;margin-top:8px">↻ ${t("again")}</button>`:`<button class="btn" id="ra" style="width:100%;max-width:320px;font-size:24px;padding:20px;margin-top:6px">↻ ${t("again")}</button>`}<div class="row"><button class="btn g" id="rh">${t("home")}</button>${score!==null&&!cm?`<button class="btn g" id="rs">📤 ${t("challenge")}</button>`:""}</div>`;
+ d.innerHTML=`<div class="big">${show}</div>${party?`<div class="badge">🏆 ${t("newBest")}</div>`:""}${ch}${lines}${CHALLENGES&&cm&&score!==null?`<button class="btn" id="rs" style="width:100%;max-width:320px;font-size:22px;padding:18px;margin-top:6px">📤 ${t("sendChal")}</button><button class="btn g" id="ra" style="width:100%;max-width:320px;margin-top:8px">↻ ${t("again")}</button>`:`<button class="btn" id="ra" style="width:100%;max-width:320px;font-size:24px;padding:20px;margin-top:6px">↻ ${t("again")}</button>`}<div class="row"><button class="btn g" id="rh">${t("home")}</button>${CHALLENGES&&score!==null&&!cm?`<button class="btn g" id="rs">📤 ${t("challenge")}</button>`:""}</div>`;
  $(".game").appendChild(d);
  if(party)confetti(d);
  $("#rh").onclick=go(home);$("#ra").onclick=go(()=>launch(g.id));
