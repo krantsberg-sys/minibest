@@ -641,7 +641,7 @@ function shareCard(g,score,rec){
    x.direction=L[lang].dir==="rtl"?"rtl":"ltr";x.textAlign="center";
    x.font="200px serif";x.fillText(g.icon,540,300);
    x.fillStyle="#fff";x.font="bold 76px system-ui,sans-serif";x.fillText(t(g.id),540,430);
-   x.fillStyle="#facc15";x.font="bold 190px system-ui,sans-serif";x.fillText(g.fmt(score),540,660);
+   x.direction="ltr";x.fillStyle="#facc15";x.font="bold 190px system-ui,sans-serif";x.fillText(g.fmt(score),540,660);x.direction=L[lang].dir==="rtl"?"rtl":"ltr";
    if(rec){x.font="70px system-ui,sans-serif";x.fillStyle="#fff";x.fillText("🏆 "+t("newBest"),540,770)}
    x.fillStyle="#cfd4f5";x.font="bold 64px system-ui,sans-serif";x.fillText(t("beat"),540,900);
    x.direction="ltr";x.fillStyle="#fff";x.font="bold 56px system-ui,sans-serif";x.fillText("MiniBest",540,1000);
