@@ -16,7 +16,11 @@ select{background:var(--card);color:var(--text);border:1px solid #333b5e;border-
 .home{flex:1;display:flex;flex-direction:column;gap:14px;padding:8px 16px 24px;overflow:auto}
 .card{display:flex;align-items:center;gap:16px;background:var(--card);border:none;color:var(--text);border-radius:20px;padding:20px;font-size:20px;text-align:start;cursor:pointer;width:100%}
 .card:active{transform:scale(.98);background:var(--card2)}
-.card .ic{font-size:40px;line-height:1}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gg .card{flex-direction:column;align-items:flex-start;gap:6px;padding:16px;font-size:17px;min-height:118px}
+.gg .card .bs{margin:auto 0 0;text-align:start;font-size:12px}
+.gg .card .bs b{font-size:17px}
+.card .ic{font-size:36px;line-height:1}
 .card .nm{font-weight:700}
 .card .bs{margin-inline-start:auto;text-align:end;color:var(--muted);font-size:14px}
 .card .bs b{display:block;color:var(--accent);font-size:20px}
@@ -164,6 +168,8 @@ pt:{rdy1:"Prontos",rdy2:"Preparar",rdy3:"Já!"},
 ar:{rdy1:"استعد",rdy2:"جاهز",rdy3:"انطلق!"}
 };
 for(const k in X9)Object.assign(L[k],X9[k]);
+const X10={he:{notYet:"עוד לא שיחקת"},en:{notYet:"Not played yet"},fr:{notYet:"Pas encore joué"},es:{notYet:"Aún sin jugar"},de:{notYet:"Noch nicht gespielt"},it:{notYet:"Non ancora giocato"},pt:{notYet:"Ainda por jogar"},ar:{notYet:"لم تلعب بعد"}};
+for(const k in X10)Object.assign(L[k],X10[k]);
 const mem={};
 const store={get(k){try{const v=localStorage.getItem(k);return v===null?(mem[k]??null):v}catch(e){return mem[k]??null}},set(k,v){mem[k]=String(v);try{localStorage.setItem(k,v)}catch(e){}}};
 let lang=store.get("lang");
@@ -245,8 +251,8 @@ function home(){
  document.documentElement.dir=L[lang].dir;
  const td=todayGame(),db=store.get("dbest_"+td.dn);
  const hero=`<button class="hero" data-g="${td.g.id}"><span class="ic">${td.g.icon}</span><span class="nm"><small>${t("dailyTitle")}</small>${t(td.g.id)}</span><span class="bs">${db===null?t("playNow")+" ▶":t("today")+"<b>"+td.g.fmt(Number(db))+"</b>"}</span></button>`;
- const card=g=>{const b=best(g.id);return `<button class="card" data-g="${g.id}"><span class="ic">${g.icon}</span><span class="nm">${t(g.id)}</span><span class="bs">${t("best")}<b>${b===null?"–":g.fmt(b)}</b></span></button>`};
- const groups=GROUPS.map(([k,ids])=>`<div class="grp">${t(k)}</div>${ids.map(id=>card(GAMES.find(x=>x.id===id))).join("")}`).join("");
+ const card=g=>{const b=best(g.id);return `<button class="card" data-g="${g.id}"><span class="ic">${g.icon}</span><span class="nm">${t(g.id)}</span><span class="bs">${b===null?`<b style="font-size:13px;color:var(--muted);font-weight:600">${t("notYet")}</b>`:`${t("best")}<b>${g.fmt(b)}</b>`}</span></button>`};
+ const groups=GROUPS.map(([k,ids])=>`<div class="grp">${t(k)}</div><div class="gg">${ids.map(id=>card(GAMES.find(x=>x.id===id))).join("")}</div>`).join("");
  app.innerHTML=`<div class="top"><div class="logo">Mini<span>Best</span></div><div style="display:flex;gap:8px;align-items:center"><button class="x" id="mt">${muted()?"🔇":"🔊"}</button><select id="lg">${Object.keys(NAMES).map(k=>`<option value="${k}" ${k===lang?"selected":""}>${NAMES[k]}</option>`).join("")}</select></div></div><div class="home">${hero}<button class="tog ${twoP?"on":""}" id="tp">👥 ${t("twoP")}</button>${groups}</div>${Ads.test&&Ads.showBanner()?`<div class="adb">Ad (test banner)</div>`:""}`;
  $("#lg").onchange=e=>{setLang(e.target.value);home()};
  $("#mt").onclick=()=>{store.set("mute",muted()?"0":"1");beep(660,.08);home()};
