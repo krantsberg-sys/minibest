@@ -258,6 +258,12 @@ function shell(g,inner,extra=""){
  app.innerHTML=`<div class="game"><div class="bar"><button class="x" id="hm">✕</button><span id="hud">${extra}</span><span style="width:44px"></span></div>${inner}</div>`;
  $("#hm").onclick=home;
 }
+function spark(h,low){
+ const W=160,H=36,mn=Math.min(...h),mx=Math.max(...h),r=(mx-mn)||1;
+ const pts=h.map((v,i)=>{const x=4+i*(W-8)/(h.length-1);let y=(v-mn)/r;if(!low)y=1-y;return[x,4+y*(H-8)]});
+ const last=pts[pts.length-1];
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="margin:2px 0 4px" aria-hidden="true"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#8b93c4" stroke-width="2" stroke-linejoin="round"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#facc15"/></svg>`;
+}
 function result(g,score,show,extra){
  const prevBest=best(g.id);
  const isNew=score!==null&&isBetter(g,score);
@@ -277,6 +283,7 @@ function result(g,score,show,extra){
  if(extra)lines+=`<div class="muted">${extra}</div>`;
  if(!isNew&&score!==null&&prevBest!==null){const diff=Math.abs(score-prevBest);const ft=g.fmt(diff);if(diff>0&&!/^0(\.0+)?( \w+)?$/.test(ft))lines+=`<div class="muted">${g.low?"+":"−"}${g.fmt(diff)} ${t("fromBest")}</div>`}
  if(avg!==null)lines+=`<div class="muted">${t("avg5")}: ${g.fmt(avg)}</div>`;
+ if(h.length>=3)lines+=spark(h,g.low);
  const td=todayGame();
  if(score!==null&&g.id===td.g.id){const k="dbest_"+td.dn,cur=store.get(k);if(cur===null||(g.low?score<Number(cur):score>Number(cur)))store.set(k,score);lines+=`<div class="muted">${t("today")}: ${g.fmt(Number(store.get(k)))}</div>`}
  lines+=`<div class="muted">${t("best")}: ${b===null?"–":g.fmt(b)}</div>`;
@@ -626,9 +633,29 @@ function showLink(txt){
  $("#lc").onclick=()=>d.remove();
 }
 const STORE_URL=""; // set to the Google Play link once the app is published
+function shareCard(g,score,rec){
+ return new Promise(res=>{
+  try{
+   const c=document.createElement("canvas");c.width=c.height=1080;const x=c.getContext("2d");
+   const gr=x.createLinearGradient(0,0,1080,1080);gr.addColorStop(0,"#0f1220");gr.addColorStop(1,"#2a3158");x.fillStyle=gr;x.fillRect(0,0,1080,1080);
+   x.direction=L[lang].dir==="rtl"?"rtl":"ltr";x.textAlign="center";
+   x.font="200px serif";x.fillText(g.icon,540,300);
+   x.fillStyle="#fff";x.font="bold 76px system-ui,sans-serif";x.fillText(t(g.id),540,430);
+   x.fillStyle="#facc15";x.font="bold 190px system-ui,sans-serif";x.fillText(g.fmt(score),540,660);
+   if(rec){x.font="70px system-ui,sans-serif";x.fillStyle="#fff";x.fillText("🏆 "+t("newBest"),540,770)}
+   x.fillStyle="#cfd4f5";x.font="bold 64px system-ui,sans-serif";x.fillText(t("beat"),540,900);
+   x.direction="ltr";x.fillStyle="#fff";x.font="bold 56px system-ui,sans-serif";x.fillText("MiniBest",540,1000);
+   c.toBlob(b=>res(b?new File([b],"minibest.png",{type:"image/png"}):null),"image/png");
+  }catch(e){res(null)}
+ });
+}
 async function shareChallenge(g,score,rec){
  const url=location.href.split("#")[0]+"#c-"+g.id+"-"+score;
  const text=g.icon+" MiniBest · "+t(g.id)+": "+g.fmt(score)+(rec?" 🏆":"")+"\n"+t("beat")+(STORE_URL?"\n"+STORE_URL:"");
+ try{
+  const f=await shareCard(g,score,rec);
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text+"\n"+url});return}
+ }catch(e){if(e&&e.name==="AbortError")return}
  try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e&&e.name==="AbortError")return}
  try{await navigator.clipboard.writeText(text+"\n"+url);toast(t("copied"));return}catch(e){}
  showLink(text+"\n"+url);
