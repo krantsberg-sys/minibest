@@ -170,12 +170,14 @@ ar:{rdy1:"استعد",rdy2:"جاهز",rdy3:"انطلق!"}
 for(const k in X9)Object.assign(L[k],X9[k]);
 const X10={he:{notYet:"עוד לא שיחקת"},en:{notYet:"Not played yet"},fr:{notYet:"Pas encore joué"},es:{notYet:"Aún sin jugar"},de:{notYet:"Noch nicht gespielt"},it:{notYet:"Non ancora giocato"},pt:{notYet:"Ainda por jogar"},ar:{notYet:"لم تلعب بعد"}};
 for(const k in X10)Object.assign(L[k],X10[k]);
+const X11={he:{pickChal:"בחר משחק לאתגר",sendChal:"שלח אתגר לחבר"},en:{pickChal:"Pick a game to challenge with",sendChal:"Send the challenge"},fr:{pickChal:"Choisis un jeu pour défier",sendChal:"Envoyer le défi"},es:{pickChal:"Elige un juego para retar",sendChal:"Enviar el reto"},de:{pickChal:"Wähle ein Spiel zum Herausfordern",sendChal:"Herausforderung senden"},it:{pickChal:"Scegli un gioco per sfidare",sendChal:"Invia la sfida"},pt:{pickChal:"Escolhe um jogo para desafiar",sendChal:"Enviar o desafio"},ar:{pickChal:"اختر لعبة للتحدي",sendChal:"أرسل التحدي"}};
+for(const k in X11)Object.assign(L[k],X11[k]);
 const mem={};
 const store={get(k){try{const v=localStorage.getItem(k);return v===null?(mem[k]??null):v}catch(e){return mem[k]??null}},set(k,v){mem[k]=String(v);try{localStorage.setItem(k,v)}catch(e){}}};
 let lang=store.get("lang");
 if(!L[lang]){const n=(navigator.language||"en").slice(0,2).toLowerCase();lang=L[n]?n:"en"}
 const t=k=>L[lang][k]??L.en[k];
-let ses=null,chal=null,twoP=false;
+let ses=null,chal=null,twoP=false,cm=false;
 const $=s=>document.querySelector(s);
 const app=$("#app");
 let cleanup=null;
@@ -245,7 +247,7 @@ function isBetter(g,v){const b=best(g.id);return b===null||(g.low?v<b:v>b)}
 function setLang(l){lang=l;store.set("lang",l);document.documentElement.lang=l;document.documentElement.dir=L[l].dir}
 const GROUPS=[["g_reflex",["reaction","stop","tower","whack"]],["g_focus",["grid","odd","gonogo","stroop"]],["g_mind",["memory","math","more"]]];
 function todayGame(){const dn=Math.floor(Date.now()/864e5);return{g:GAMES[dn%GAMES.length],dn}}
-function home(){
+function home(){cm=false;
  if(cleanup){cleanup();cleanup=null}
  ses=null;chal=null;Ads.banner(true);
  document.documentElement.dir=L[lang].dir;
@@ -253,10 +255,10 @@ function home(){
  const hero=`<button class="hero" data-g="${td.g.id}"><span class="ic">${td.g.icon}</span><span class="nm"><small>${t("dailyTitle")}</small>${t(td.g.id)}</span><span class="bs">${db===null?t("playNow")+" ▶":t("today")+"<b>"+td.g.fmt(Number(db))+"</b>"}</span></button>`;
  const card=g=>{const b=best(g.id);return `<button class="card" data-g="${g.id}"><span class="ic">${g.icon}</span><span class="nm">${t(g.id)}</span><span class="bs">${b===null?`<b style="font-size:13px;color:var(--muted);font-weight:600">${t("notYet")}</b>`:`${t("best")}<b>${g.fmt(b)}</b>`}</span></button>`};
  const groups=GROUPS.map(([k,ids])=>`<div class="grp">${t(k)}</div><div class="gg">${ids.map(id=>card(GAMES.find(x=>x.id===id))).join("")}</div>`).join("");
- app.innerHTML=`<div class="top"><div class="logo">Mini<span>Best</span></div><div style="display:flex;gap:8px;align-items:center"><button class="x" id="mt">${muted()?"🔇":"🔊"}</button><select id="lg">${Object.keys(NAMES).map(k=>`<option value="${k}" ${k===lang?"selected":""}>${NAMES[k]}</option>`).join("")}</select></div></div><div class="home">${hero}<button class="tog ${twoP?"on":""}" id="tp">👥 ${t("twoP")}</button>${groups}</div>${Ads.test&&Ads.showBanner()?`<div class="adb">Ad (test banner)</div>`:""}`;
+ app.innerHTML=`<div class="top"><div class="logo">Mini<span>Best</span></div><div style="display:flex;gap:8px;align-items:center"><button class="x" id="mt">${muted()?"🔇":"🔊"}</button><select id="lg">${Object.keys(NAMES).map(k=>`<option value="${k}" ${k===lang?"selected":""}>${NAMES[k]}</option>`).join("")}</select></div></div><div class="home">${hero}<button class="tog" id="tp">🎯 ${t("challenge")}</button>${groups}</div>${Ads.test&&Ads.showBanner()?`<div class="adb">Ad (test banner)</div>`:""}`;
  $("#lg").onchange=e=>{setLang(e.target.value);home()};
  $("#mt").onclick=()=>{store.set("mute",muted()?"0":"1");beep(660,.08);home()};
- $("#tp").onclick=()=>{twoP=!twoP;home()};
+ $("#tp").onclick=cpick;
  app.querySelectorAll(".card,.hero").forEach(c=>c.onclick=()=>launch(c.dataset.g));
 }
 function shell(g,inner,extra=""){
@@ -296,7 +298,7 @@ function result(g,score,show,extra){
  let ch="";
  if(chal&&chal.id===g.id&&score!==null){const won=g.low?score<chal.score:score>chal.score;ch=`<div class="badge">${won?"🎉 "+t("win"):t("lose")}</div><div class="muted">${t("friend")}: ${g.fmt(chal.score)}</div>`}
  const d=document.createElement("div");d.className="over";
- d.innerHTML=`<div class="big">${show}</div>${party?`<div class="badge">🏆 ${t("newBest")}</div>`:""}${ch}${lines}<button class="btn" id="ra" style="width:100%;max-width:320px;font-size:24px;padding:20px;margin-top:6px">↻ ${t("again")}</button><div class="row"><button class="btn g" id="rh">${t("home")}</button>${score!==null?`<button class="btn g" id="rs">📤 ${t("challenge")}</button>`:""}</div>`;
+ d.innerHTML=`<div class="big">${show}</div>${party?`<div class="badge">🏆 ${t("newBest")}</div>`:""}${ch}${lines}${cm&&score!==null?`<button class="btn" id="rs" style="width:100%;max-width:320px;font-size:22px;padding:18px;margin-top:6px">📤 ${t("sendChal")}</button><button class="btn g" id="ra" style="width:100%;max-width:320px;margin-top:8px">↻ ${t("again")}</button>`:`<button class="btn" id="ra" style="width:100%;max-width:320px;font-size:24px;padding:20px;margin-top:6px">↻ ${t("again")}</button>`}<div class="row"><button class="btn g" id="rh">${t("home")}</button>${score!==null&&!cm?`<button class="btn g" id="rs">📤 ${t("challenge")}</button>`:""}</div>`;
  $(".game").appendChild(d);
  if(party)confetti(d);
  $("#rh").onclick=go(home);$("#ra").onclick=go(()=>launch(g.id));
@@ -606,6 +608,12 @@ function gonogo(g){
 }
 
 /* ---- Two players, challenge links ---- */
+function cpick(){
+ Ads.banner(false);cm=false;
+ app.innerHTML=`<div class="game"><div class="bar"><button class="x" id="hm">✕</button><span style="font-weight:700">${t("pickChal")}</span><span style="width:44px"></span></div><div class="home"><div class="gg">${GAMES.map(g=>`<button class="card" data-g="${g.id}"><span class="ic">${g.icon}</span><span class="nm">${t(g.id)}</span></button>`).join("")}</div></div></div>`;
+ $("#hm").onclick=home;
+ document.querySelectorAll(".card").forEach(b=>b.onclick=()=>{cm=true;launch(b.dataset.g)});
+}
 function launch(id){
  ses=twoP?{id,scores:[null,null],p:0}:null;
  if(ses)duelIntro();else if(Ads.due())Ads.interstitial(()=>play(id));else play(id);
