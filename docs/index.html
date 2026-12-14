@@ -9,7 +9,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;touch-action:manipulation}
 #app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
-.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 12px;gap:6px}
+.top .x{width:40px;height:40px;font-size:18px}
 .logo{font-size:26px;font-weight:800;letter-spacing:.5px}
 .logo span{color:var(--accent)}
 select{background:var(--card);color:var(--text);border:1px solid #333b5e;border-radius:10px;padding:8px 10px;font-size:15px}
@@ -172,10 +173,26 @@ const X10={he:{notYet:"עוד לא שיחקת"},en:{notYet:"Not played yet"},fr:
 for(const k in X10)Object.assign(L[k],X10[k]);
 const X11={he:{pickChal:"בחר משחק לאתגר",sendChal:"שלח אתגר לחבר"},en:{pickChal:"Pick a game to challenge with",sendChal:"Send the challenge"},fr:{pickChal:"Choisis un jeu pour défier",sendChal:"Envoyer le défi"},es:{pickChal:"Elige un juego para retar",sendChal:"Enviar el reto"},de:{pickChal:"Wähle ein Spiel zum Herausfordern",sendChal:"Herausforderung senden"},it:{pickChal:"Scegli un gioco per sfidare",sendChal:"Invia la sfida"},pt:{pickChal:"Escolhe um jogo para desafiar",sendChal:"Enviar o desafio"},ar:{pickChal:"اختر لعبة للتحدي",sendChal:"أرسل التحدي"}};
 for(const k in X11)Object.assign(L[k],X11[k]);
+const XT={
+he:{tuT1:"ברוכים הבאים ל-MiniBest",tuB1:"מיני-משחקים מהירים. כל סבב נגמר בפחות מדקה.",tuT2:"שברו את השיא שלכם",tuB2:"השיא האישי נשמר בטלפון שלכם. בכל סבב מנסים להשתפר קצת.",tuT3:"בחרו משחק והתחילו",tuB3:"לחצו על כל משחק. בפעמים הראשונות תראו הסבר קצר. למעלה מחכה משחק היום.",tuNext:"הבא",tuGo:"בואו נשחק",tuSkip:"דלג",tuHelp:"איך משחקים"},
+en:{tuT1:"Welcome to MiniBest",tuB1:"Quick mini-games. Every round is over in under a minute.",tuT2:"Beat your personal best",tuB2:"Your best score is saved on your phone. Try to improve a little each round.",tuT3:"Pick a game and start",tuB3:"Tap any game. The first times you'll see a short how-to. The game of the day waits at the top.",tuNext:"Next",tuGo:"Let's play",tuSkip:"Skip",tuHelp:"How to play"},
+fr:{tuT1:"Bienvenue dans MiniBest",tuB1:"De petits jeux rapides. Chaque partie dure moins d'une minute.",tuT2:"Battez votre record",tuB2:"Votre meilleur score est enregistré sur votre téléphone. Essayez de progresser un peu à chaque partie.",tuT3:"Choisissez un jeu et lancez-vous",tuB3:"Touchez un jeu. Les premières fois, une courte explication s'affiche. Le jeu du jour vous attend en haut.",tuNext:"Suivant",tuGo:"On joue",tuSkip:"Passer",tuHelp:"Comment jouer"},
+es:{tuT1:"Bienvenido a MiniBest",tuB1:"Minijuegos rápidos. Cada partida dura menos de un minuto.",tuT2:"Supera tu récord",tuB2:"Tu mejor puntuación se guarda en tu teléfono. Intenta mejorar un poco en cada partida.",tuT3:"Elige un juego y empieza",tuB3:"Toca cualquier juego. Las primeras veces verás una breve explicación. El juego del día te espera arriba.",tuNext:"Siguiente",tuGo:"A jugar",tuSkip:"Omitir",tuHelp:"Cómo jugar"},
+de:{tuT1:"Willkommen bei MiniBest",tuB1:"Schnelle Minispiele. Jede Runde dauert weniger als eine Minute.",tuT2:"Schlag deinen Rekord",tuB2:"Dein Bestwert wird auf deinem Handy gespeichert. Versuche dich in jeder Runde ein wenig zu verbessern.",tuT3:"Wähle ein Spiel und leg los",tuB3:"Tippe auf ein Spiel. Beim ersten Mal siehst du eine kurze Anleitung. Das Spiel des Tages wartet oben.",tuNext:"Weiter",tuGo:"Los geht's",tuSkip:"Überspringen",tuHelp:"So geht's"},
+it:{tuT1:"Benvenuto in MiniBest",tuB1:"Mini-giochi veloci. Ogni partita dura meno di un minuto.",tuT2:"Batti il tuo record",tuB2:"Il tuo punteggio migliore è salvato sul telefono. Prova a migliorare un po' a ogni partita.",tuT3:"Scegli un gioco e inizia",tuB3:"Tocca un gioco. Le prime volte vedrai una breve spiegazione. Il gioco del giorno ti aspetta in alto.",tuNext:"Avanti",tuGo:"Giochiamo",tuSkip:"Salta",tuHelp:"Come si gioca"},
+pt:{tuT1:"Bem-vindo ao MiniBest",tuB1:"Minijogos rápidos. Cada ronda dura menos de um minuto.",tuT2:"Bate o teu recorde",tuB2:"A tua melhor pontuação fica guardada no telemóvel. Tenta melhorar um pouco a cada ronda.",tuT3:"Escolhe um jogo e começa",tuB3:"Toca num jogo. Nas primeiras vezes vais ver uma breve explicação. O jogo do dia espera-te no topo.",tuNext:"Seguinte",tuGo:"Vamos jogar",tuSkip:"Saltar",tuHelp:"Como jogar"},
+ar:{tuT1:"مرحبًا بك في MiniBest",tuB1:"ألعاب صغيرة سريعة. كل جولة تنتهي في أقل من دقيقة.",tuT2:"حطّم رقمك القياسي",tuB2:"يُحفظ أفضل رقم لك على هاتفك. حاول أن تتحسن قليلًا في كل جولة.",tuT3:"اختر لعبة وابدأ",tuB3:"المس أي لعبة. في المرات الأولى ستظهر شرح قصير. لعبة اليوم تنتظرك في الأعلى.",tuNext:"التالي",tuGo:"هيا نلعب",tuSkip:"تخطّي",tuHelp:"طريقة اللعب"}
+};
+for(const k in XT)Object.assign(L[k],XT[k]);
 const mem={};
 const store={get(k){try{const v=localStorage.getItem(k);return v===null?(mem[k]??null):v}catch(e){return mem[k]??null}},set(k,v){mem[k]=String(v);try{localStorage.setItem(k,v)}catch(e){}}};
+function detectLang(){
+ const list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"en"]);
+ for(const raw of list){let n=String(raw||"").slice(0,2).toLowerCase();if(n==="iw")n="he";if(L[n])return n}
+ return "en";
+}
 let lang=store.get("lang");
-if(!L[lang]){const n=(navigator.language||"en").slice(0,2).toLowerCase();lang=L[n]?n:"en"}
+if(!L[lang])lang=detectLang(); // saved choice only exists if the player picked a language by hand
 const t=k=>L[lang][k]??L.en[k];
 const CHALLENGES=false; // friend challenges are switched off for now; set to true to bring them back
 let ses=null,chal=null,twoP=false,cm=false;
@@ -245,9 +262,23 @@ const bk=id=>"best_"+(id==="reaction"?"reaction5":id==="stop"?"stop3":id);
 const best=id=>{const v=store.get(bk(id));return v===null?null:Number(v)};
 function isBetter(g,v){const b=best(g.id);return b===null||(g.low?v<b:v>b)}
 
-function setLang(l){lang=l;store.set("lang",l);document.documentElement.lang=l;document.documentElement.dir=L[l].dir}
+function setLang(l,save){lang=l;if(save)store.set("lang",l);document.documentElement.lang=l;document.documentElement.dir=L[l].dir}
 const GROUPS=[["g_reflex",["reaction","stop","tower","whack"]],["g_focus",["grid","odd","gonogo","stroop"]],["g_mind",["memory","math","more"]]];
 function todayGame(){const dn=Math.floor(Date.now()/864e5);return{g:GAMES[dn%GAMES.length],dn}}
+function tutorial(done){
+ const steps=[["🎯",1],["⭐",2],["👆",3]];let i=0;
+ const ov=document.createElement("div");
+ ov.style.cssText="position:fixed;inset:0;z-index:50;background:rgba(10,12,24,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:28px;color:var(--text)";
+ ov.dir=L[lang].dir;
+ function draw(){
+  const [ic,n]=steps[i],last=i===steps.length-1;
+  ov.innerHTML=`<div style="font-size:84px;line-height:1">${ic}</div><div style="font-size:28px;font-weight:800">${t("tuT"+n)}</div><div style="font-size:19px;line-height:1.45;color:var(--muted);max-width:340px">${t("tuB"+n)}</div><div style="display:flex;gap:8px;margin:6px 0">${steps.map((_,j)=>`<i style="width:10px;height:10px;border-radius:50%;background:${j===i?"var(--accent)":"#3a4270"}"></i>`).join("")}</div><button class="btn" id="tn" style="min-width:200px">${last?t("tuGo"):t("tuNext")}</button>${last?"":`<button id="ts" style="background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:8px">${t("tuSkip")}</button>`}`;
+  $("#tn").onclick=()=>{if(last)fin();else{i++;draw()}};
+  const sk=$("#ts");if(sk)sk.onclick=fin;
+ }
+ function fin(){store.set("tutDone","1");ov.remove();if(done)done()}
+ document.body.appendChild(ov);draw();
+}
 function home(){cm=false;
  if(cleanup){cleanup();cleanup=null}
  ses=null;chal=null;Ads.banner(true);
@@ -256,8 +287,9 @@ function home(){cm=false;
  const hero=`<button class="hero" data-g="${td.g.id}"><span class="ic">${td.g.icon}</span><span class="nm"><small>${t("dailyTitle")}</small>${t(td.g.id)}</span><span class="bs">${db===null?t("playNow")+" ▶":t("today")+"<b>"+td.g.fmt(Number(db))+"</b>"}</span></button>`;
  const card=g=>{const b=best(g.id);return `<button class="card" data-g="${g.id}"><span class="ic">${g.icon}</span><span class="nm">${t(g.id)}</span><span class="bs">${b===null?`<b style="font-size:13px;color:var(--muted);font-weight:600">${t("notYet")}</b>`:`${t("best")}<b>${g.fmt(b)}</b>`}</span></button>`};
  const groups=GROUPS.map(([k,ids])=>`<div class="grp">${t(k)}</div><div class="gg">${ids.map(id=>card(GAMES.find(x=>x.id===id))).join("")}</div>`).join("");
- app.innerHTML=`<div class="top"><div class="logo">Mini<span>Best</span></div><div style="display:flex;gap:8px;align-items:center"><button class="x" id="mt">${muted()?"🔇":"🔊"}</button><select id="lg">${Object.keys(NAMES).map(k=>`<option value="${k}" ${k===lang?"selected":""}>${NAMES[k]}</option>`).join("")}</select></div></div><div class="home">${hero}${CHALLENGES?`<button class="tog" id="tp">🎯 ${t("challenge")}</button>`:""}${groups}</div>${Ads.test&&Ads.showBanner()?`<div class="adb">Ad (test banner)</div>`:""}`;
- $("#lg").onchange=e=>{setLang(e.target.value);home()};
+ app.innerHTML=`<div class="top"><div class="logo">Mini<span>Best</span></div><div style="display:flex;gap:8px;align-items:center"><button class="x" id="hp" aria-label="${t('tuHelp')}">?</button><button class="x" id="mt">${muted()?"🔇":"🔊"}</button><select id="lg">${Object.keys(NAMES).map(k=>`<option value="${k}" ${k===lang?"selected":""}>${NAMES[k]}</option>`).join("")}</select></div></div><div class="home">${hero}${CHALLENGES?`<button class="tog" id="tp">🎯 ${t("challenge")}</button>`:""}${groups}</div>${Ads.test&&Ads.showBanner()?`<div class="adb">Ad (test banner)</div>`:""}`;
+ $("#lg").onchange=e=>{setLang(e.target.value,true);home()};
+ $("#hp").onclick=()=>tutorial();
  $("#mt").onclick=()=>{store.set("mute",muted()?"0":"1");beep(660,.08);home()};
  if(CHALLENGES)$("#tp").onclick=cpick;
  app.querySelectorAll(".card,.hero").forEach(c=>c.onclick=()=>launch(c.dataset.g));
@@ -686,9 +718,10 @@ function route(){
  const m=/^#c-(reaction|grid|memory|tower|math|stop|odd|gonogo|stroop|more|whack)-(\d+)$/.exec(location.hash||"");
  if(m){chal={id:m[1],score:Number(m[2])};chalScreen()}else home();
 }
-setLang(lang);
+setLang(lang,false);
 window.addEventListener("hashchange",route);
 route();
+if(store.get("tutDone")!=="1"&&!/^#c-/.test(location.hash||""))tutorial();
 </script>
 </body>
 </html>
