@@ -137,14 +137,14 @@ ar:{second:"فرصة ثانية؟",cont:"تابع (إعلان قصير)",finish:
 };
 for(const k in X6)Object.assign(L[k],X6[k]);
 const X7={
-he:{dailyTitle:"המשחק של היום",today:"היום",playNow:"שחק עכשיו",g_reflex:"ריפלקסים ותזמון",g_focus:"קשב",g_mind:"זיכרון וחשבון"},
-en:{dailyTitle:"Today's game",today:"Today",playNow:"Play now",g_reflex:"Reflexes & timing",g_focus:"Focus",g_mind:"Memory & math"},
-fr:{dailyTitle:"Jeu du jour",today:"Aujourd'hui",playNow:"Jouer",g_reflex:"Réflexes et timing",g_focus:"Concentration",g_mind:"Mémoire et calcul"},
-es:{dailyTitle:"Juego de hoy",today:"Hoy",playNow:"Jugar",g_reflex:"Reflejos y timing",g_focus:"Concentración",g_mind:"Memoria y cálculo"},
-de:{dailyTitle:"Spiel des Tages",today:"Heute",playNow:"Spielen",g_reflex:"Reflexe & Timing",g_focus:"Fokus",g_mind:"Gedächtnis & Rechnen"},
-it:{dailyTitle:"Gioco del giorno",today:"Oggi",playNow:"Gioca",g_reflex:"Riflessi e tempismo",g_focus:"Concentrazione",g_mind:"Memoria e calcolo"},
-pt:{dailyTitle:"Jogo de hoje",today:"Hoje",playNow:"Jogar",g_reflex:"Reflexos e timing",g_focus:"Foco",g_mind:"Memória e cálculo"},
-ar:{dailyTitle:"لعبة اليوم",today:"اليوم",playNow:"العب الآن",g_reflex:"ردود الفعل والتوقيت",g_focus:"التركيز",g_mind:"الذاكرة والحساب"}
+he:{dailyTitle:"המשחק של היום",today:"היום",playNow:"שחק עכשיו",g_reflex:"ריפלקסים ותזמון",g_focus:"קשב",g_mind:"חשבון"},
+en:{dailyTitle:"Today's game",today:"Today",playNow:"Play now",g_reflex:"Reflexes & timing",g_focus:"Focus",g_mind:"Math"},
+fr:{dailyTitle:"Jeu du jour",today:"Aujourd'hui",playNow:"Jouer",g_reflex:"Réflexes et timing",g_focus:"Concentration",g_mind:"Calcul"},
+es:{dailyTitle:"Juego de hoy",today:"Hoy",playNow:"Jugar",g_reflex:"Reflejos y timing",g_focus:"Concentración",g_mind:"Cálculo"},
+de:{dailyTitle:"Spiel des Tages",today:"Heute",playNow:"Spielen",g_reflex:"Reflexe & Timing",g_focus:"Fokus",g_mind:"Rechnen"},
+it:{dailyTitle:"Gioco del giorno",today:"Oggi",playNow:"Gioca",g_reflex:"Riflessi e tempismo",g_focus:"Concentrazione",g_mind:"Calcolo"},
+pt:{dailyTitle:"Jogo de hoje",today:"Hoje",playNow:"Jogar",g_reflex:"Reflexos e timing",g_focus:"Foco",g_mind:"Cálculo"},
+ar:{dailyTitle:"لعبة اليوم",today:"اليوم",playNow:"العب الآن",g_reflex:"ردود الفعل والتوقيت",g_focus:"التركيز",g_mind:"الحساب"}
 };
 for(const k in X7)Object.assign(L[k],X7[k]);
 const X8={
@@ -248,7 +248,6 @@ const Ads={
 const GAMES=[
  {id:"reaction",icon:"⚡",low:true,fmt:v=>"\u2066"+v+" ms\u2069"},
  {id:"grid",icon:"🔢",low:true,fmt:v=>"\u2066"+(v/1000).toFixed(2)+" s\u2069"},
- {id:"memory",icon:"🧠",low:false,fmt:v=>String(v)},
  {id:"tower",icon:"🏗️",low:false,fmt:v=>String(v)},
  {id:"math",icon:"🧮",low:false,fmt:v=>String(v)},
  {id:"stop",icon:"⏲️",low:true,fmt:v=>"\u2066±"+(v/1000).toFixed(2)+" s\u2069"},
@@ -263,7 +262,7 @@ const best=id=>{const v=store.get(bk(id));return v===null?null:Number(v)};
 function isBetter(g,v){const b=best(g.id);return b===null||(g.low?v<b:v>b)}
 
 function setLang(l,save){lang=l;if(save)store.set("lang",l);document.documentElement.lang=l;document.documentElement.dir=L[l].dir}
-const GROUPS=[["g_reflex",["reaction","stop","tower","whack"]],["g_focus",["grid","odd","gonogo","stroop"]],["g_mind",["memory","math","more"]]];
+const GROUPS=[["g_reflex",["reaction","stop","tower","whack"]],["g_focus",["grid","odd","gonogo","stroop"]],["g_mind",["math","more"]]];
 function todayGame(){const dn=Math.floor(Date.now()/864e5);return{g:GAMES[dn%GAMES.length],dn}}
 function tutorial(done){
  const steps=[["🎯",1],["⭐",2],["👆",3]];let i=0;
@@ -343,7 +342,7 @@ function play(id,skip){
  const n=Number(store.get("plays_"+id)||0);
  if(!skip&&n<2){hint(g);return}
  store.set("plays_"+id,n+1);
- ({reaction,grid,memory,tower,math,stop:stopclock,odd,gonogo,stroop,more,whack})[id](g);
+ ({reaction,grid,tower,math,stop:stopclock,odd,gonogo,stroop,more,whack})[id](g);
 }
 function hint(g){
  Ads.banner(false);
@@ -394,38 +393,6 @@ function grid(g){
  };
 }
 
-/* ---- Memory ---- */
-function memory(g){
- shell(g,`<div class="pads">${[0,1,2,3].map(i=>`<button class="pad p${i}" data-i="${i}">${"●▲■◆"[i]}</button>`).join("")}</div>`,`${t("level")} 1`);
- const pads=[...app.querySelectorAll(".pad")];
- let seq=[],pos=0,accept=false,alive=true,timers=[],revived=false;
- cleanup=()=>{alive=false;timers.forEach(clearTimeout)};
- const later=(f,ms)=>timers.push(setTimeout(f,ms));
- const flash=(i,ms=380)=>{beep([330,415,495,590][i],Math.min(.3,ms/1000));pads[i].classList.add("on");later(()=>pads[i].classList.remove("on"),ms)};
- function round(){seq.push(Math.floor(Math.random()*4));playSeq()}
- function offer(score){
-  const d=document.createElement("div");d.className="over";
-  d.innerHTML=`<div class="big">${score}</div><div class="muted">${t("second")}</div><button class="btn" id="oc" style="width:100%;max-width:320px;font-size:22px;padding:18px">🎁 ${t("cont")}</button><button class="btn g" id="of">${t("finish")}</button>`;
-  $(".game").appendChild(d);
-  $("#of").onclick=()=>{d.remove();result(g,score,String(score))};
-  $("#oc").onclick=()=>Ads.rewarded(ok=>{d.remove();if(ok){revived=true;playSeq()}else result(g,score,String(score))});
- }
- function playSeq(){
-  accept=false;pos=0;
-  $("#hud").textContent=`${t("level")} ${seq.length}`;
-  const step=Math.max(320,620-seq.length*20);
-  seq.forEach((v,k)=>later(()=>{flash(v,step*.6);vib(8)},700+k*step));
-  later(()=>{accept=true;$("#hud").textContent=`${t("level")} ${seq.length} · ${t("turn")}`},700+seq.length*step);
- }
- pads.forEach(p=>p.onpointerdown=()=>{
-  if(!accept||!alive)return;
-  const i=Number(p.dataset.i);flash(i,150);
-  if(i!==seq[pos]){accept=false;const score=seq.length-1;vib(150);beep(150,.3,"sawtooth");if(!revived&&!ses&&score>=3){offer(score);return}result(g,score>0?score:null,String(score));return}
-  pos++;
-  if(pos===seq.length){accept=false;later(round,550)}
- });
- round();
-}
 /* ---- Tower ---- */
 function tower(g){
  shell(g,`<div class="stage" style="padding:0;background:#161b33;overflow:hidden"><canvas id="cv" style="width:100%;height:100%;display:block"></canvas></div>`,"0");
@@ -715,7 +682,7 @@ function chalScreen(){
  $("#hm").onclick=home;$("#go").onclick=()=>play(chal.id);
 }
 function route(){
- const m=/^#c-(reaction|grid|memory|tower|math|stop|odd|gonogo|stroop|more|whack)-(\d+)$/.exec(location.hash||"");
+ const m=/^#c-(reaction|grid|tower|math|stop|odd|gonogo|stroop|more|whack)-(\d+)$/.exec(location.hash||"");
  if(m){chal={id:m[1],score:Number(m[2])};chalScreen()}else home();
 }
 setLang(lang,false);
