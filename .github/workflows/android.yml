@@ -8,6 +8,11 @@ on:
         type: choice
         options: [debug, release]
         default: debug
+      ads:
+        description: "test = Google sample test ads (default, use during closed testing). real = your AdMob ads (release only)"
+        type: choice
+        options: [test, real]
+        default: test
   push:
     branches: [main]
     paths: ["docs/**", "app/**", ".github/workflows/android.yml"]
@@ -20,10 +25,11 @@ jobs:
         working-directory: app
     env:
       BUILD_TYPE: ${{ inputs.build_type || 'debug' }}
+      ADS_MODE: ${{ inputs.ads || 'test' }}
       VERSION_CODE: ${{ github.run_number }}
       VERSION_NAME: "1.0.${{ github.run_number }}"
       # Repository variables (Settings > Secrets and variables > Actions > Variables).
-      # Debug builds always use Google's sample test ads, whatever these hold.
+      # Debug builds and release builds with ads=test use Google's sample test ads, whatever these hold.
       ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
       AD_BANNER: ${{ vars.AD_BANNER }}
       AD_INTERSTITIAL: ${{ vars.AD_INTERSTITIAL }}
@@ -45,7 +51,7 @@ jobs:
 
       - name: Build www (test ads unless this is a release)
         run: |
-          if [ "$BUILD_TYPE" = "release" ]; then export ADS_TEST=false; else export ADS_TEST=true; unset AD_BANNER AD_INTERSTITIAL AD_REWARDED ADMOB_APP_ID; fi
+          if [ "$BUILD_TYPE" = "release" ] && [ "$ADS_MODE" = "real" ]; then export ADS_TEST=false; else export ADS_TEST=true; unset AD_BANNER AD_INTERSTITIAL AD_REWARDED ADMOB_APP_ID; fi
           node scripts/make-www.mjs
           echo "ADS_TEST=$ADS_TEST" >> "$GITHUB_ENV"
           if [ "$ADS_TEST" = "true" ]; then echo "ADMOB_APP_ID=" >> "$GITHUB_ENV"; fi
