@@ -551,7 +551,7 @@ function more(g){
  const dots=n=>{const C=4,Rw=6,cells=[...Array(C*Rw).keys()];for(let i=cells.length-1;i>0;i--){const j=R(i+1);[cells[i],cells[j]]=[cells[j],cells[i]]}
   return cells.slice(0,n).map(k=>{const cx=(k%C+.5)/C*100+(R(9)-4),cy=(Math.floor(k/C)+.5)/Rw*100+(R(7)-3);return `<i style="left:${cx}%;top:${cy}%"></i>`}).join("")};
  function next(){
-  const base=4+Math.min(Math.floor(score/4),6),diff=score<3?2:1;
+  const base=6+Math.min(Math.floor(score/3),12),diff=score<3?2:1;
   const a=base+diff,b=base;left=!!R(2);
   $("#ml").innerHTML=dots(left?a:b);$("#mr").innerHTML=dots(left?b:a);
  }
@@ -570,7 +570,7 @@ function whack(g){
  cleanup=()=>{clearInterval(iv);clearTimeout(tm)};
  function spawn(){
   if(ended)return;
-  const sz=72,w=wa.clientWidth-sz,h=wa.clientHeight-sz,life=Math.max(550,1100-score*14);
+  const sz=72,w=wa.clientWidth-sz,h=wa.clientHeight-sz,life=Math.max(380,1100-score*22);
   const d=document.createElement("button");d.className="tg";
   d.style.cssText=`position:absolute;width:${sz}px;height:${sz}px;border-radius:50%;border:none;background:#facc15;left:${Math.random()*w}px;top:${Math.random()*h}px`;
   let hit=false;
